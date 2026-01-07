@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Dropout Predictor</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>🎓 Student Dropout Prediction System</h1>
+
+    <form id="predictForm">
+        <input type="number" placeholder="Age" id="age" required>
+        <input type="number" placeholder="Attendance Rate (%)" id="attendance" required>
+        <input type="number" placeholder="Study Hours / Week" id="study" required>
+        <input type="number" placeholder="Failures" id="failures" required>
+        <input type="number" placeholder="Parental Education (Years)" id="parentEdu" required>
+
+        <select id="internet">
+            <option value="1">Internet Access: Yes</option>
+            <option value="0">Internet Access: No</option>
+        </select>
+
+        <select id="scholarship">
+            <option value="1">Scholarship: Yes</option>
+            <option value="0">Scholarship: No</option>
+        </select>
+
+        <select id="gender">
+            <option value="1">Male</option>
+            <option value="0">Female</option>
+        </select>
+
+        <select id="income">
+            <option value="Low">Low Income</option>
+            <option value="Medium">Medium Income</option>
+            <option value="High">High Income</option>
+        </select>
+
+        <button type="submit">Predict</button>
+    </form>
+
+    <div id="result"></div>
+</div>
+
+<script>
+document.getElementById("predictForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const income = document.getElementById("income").value;
+
+    const payload = {
+        age: parseInt(age.value),
+        attendance_rate: parseInt(attendance.value),
+        study_hours_per_week: parseInt(study.value),
+        failures: parseInt(failures.value),
+        parental_education_years: parseInt(parentEdu.value),
+        internet_access: parseInt(internet.value),
+        scholarship: parseInt(scholarship.value),
+        gender_M: parseInt(gender.value),
+        family_income_level_Low: income === "Low" ? 1 : 0,
+        family_income_level_Medium: income === "Medium" ? 1 : 0
+    };
+
+    const response = await fetch("/predict", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(payload)
+    });
+
+    const data = await response.json();
+
+    document.getElementById("result").innerHTML =
+        `<h2>${data.prediction}</h2>
+         <p>Probability: ${data.probability}%</p>`;
+});
+</script>
+
+</body>
+</html>
